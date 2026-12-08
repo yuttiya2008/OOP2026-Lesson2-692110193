@@ -1,0 +1,83 @@
+name: Task Checklist
+on: [push, workflow_dispatch, repository_dispatch]
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: chmod +x scripts/*.sh
+
+      - name: Task 1 Counter
+        id: counter
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 1 Counter
+          command: ./scripts/run-test.sh CounterTest Product.java Product
+          timeout: 2
+          max-score: 1
+
+      - name: Task 2 Static methods
+        id: methods
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 2 Static methods
+          command: ./scripts/run-test.sh StaticMethodTest Product.java Product
+          timeout: 2
+          max-score: 1
+
+      - name: Task 3 Constants
+        id: constants
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 3 Constants
+          command: ./scripts/run-test.sh ConstantsTest Product.java Product
+          timeout: 2
+          max-score: 1
+
+      - name: Task 4 PriceUtil
+        id: priceutil
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 4 PriceUtil
+          command: ./scripts/run-test.sh PriceUtilTest PriceUtil.java Product PriceUtil
+          timeout: 2
+          max-score: 1
+
+      - name: Task 5 StoreReport
+        id: report
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 5 StoreReport
+          command: ./scripts/run-test.sh StoreReportTest StoreReport.java StoreReport
+          timeout: 2
+          max-score: 1
+
+      - name: Task 6 Main
+        id: main
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 6 Main
+          command: ./scripts/check-main.sh
+          timeout: 2
+          max-score: 1
+
+      - name: Checklist Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          COUNTER_RESULTS: "${{steps.counter.outputs.result}}"
+          METHODS_RESULTS: "${{steps.methods.outputs.result}}"
+          CONSTANTS_RESULTS: "${{steps.constants.outputs.result}}"
+          PRICEUTIL_RESULTS: "${{steps.priceutil.outputs.result}}"
+          REPORT_RESULTS: "${{steps.report.outputs.result}}"
+          MAIN_RESULTS: "${{steps.main.outputs.result}}"
+        with:
+          runners: counter,methods,constants,priceutil,report,main
