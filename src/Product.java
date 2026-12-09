@@ -4,8 +4,13 @@ public class Product {
     double price;
     int stock;
     String category;
-    // TODO Task 1: a shared counter and an id for each product
-    // TODO Task 3: constants
+    // Task 1: a shared counter and an id for each product
+    static int totalProducts = 0;
+    int id;
+    // Task 3: constants
+    static final double VAT = 0.07;
+    static final int LOW_STOCK = 5;
+    static final int MAX_STOCK = 500;
 
     Product(String code, String name, double price, int stock, String category) {
         this.code = code;
@@ -13,7 +18,8 @@ public class Product {
         this.price = price;
         this.stock = stock;
         this.category = category;
-        // TODO Task 1: count this product and give it an id
+        totalProducts++;
+        this.id = totalProducts;
     }
 
     Product(String code, String name, double price) {
@@ -29,18 +35,28 @@ public class Product {
     }
 
     double priceWithVat() {
-        return price * 1.07;                            // TODO Task 3
+        return price * (1 + VAT);
     }
 
     boolean isLowStock() {
-        return stock < 5;                               // TODO Task 3
+        return stock < LOW_STOCK;
     }
 
     void restock(int amount) {
         if (amount <= 0) return;
         stock = stock + amount;
-        if (stock > 500) stock = 500;                   // TODO Task 3
+        if (stock > MAX_STOCK) stock = MAX_STOCK;
     }
 
-    // TODO Task 2: static methods
+    // Task 2: static methods
+    static int getTotalProducts() {
+        return totalProducts;
+    }
+
+    static Product cheaper(Product a, Product b) {
+        if (b.price < a.price) {
+            return b;
+        }
+        return a;
+    }
 }
